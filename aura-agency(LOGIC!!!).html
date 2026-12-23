@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AURA — Agency Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@700;800&family=Unbounded:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #111216;
+      --glass-surface: rgba(155, 160, 175, 0.10);
+      --glass-surface-hover: rgba(170, 175, 192, 0.16);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-highlight: rgba(255, 255, 255, 0.42);
+      --text-main: #f0f2f6;
+      --text-muted: rgba(226, 232, 240, 0.60);
+      --aura-blue: rgba(135, 208, 255, 0.36);
+      --aura-pink: rgba(255, 160, 210, 0.32);
+      --aura-lavender: rgba(185, 155, 255, 0.32);
+      --font-logo: 'Syne', sans-serif;
+      --font-display: 'Unbounded', sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .light-source {
+      position: fixed;
+      top: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0) 70%);
+      filter: blur(45px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .prism-beam {
+      position: fixed;
+      top: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1100px;
+      height: 780px;
+      background: conic-gradient(from 156deg at 50% 0%, transparent 0deg, var(--aura-blue) 16deg, var(--aura-lavender) 30deg, var(--aura-pink) 44deg, transparent 62deg);
+      filter: blur(75px);
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: 0;
+      animation: prismBreathe 10s ease-in-out infinite alternate;
+      transition: opacity 0.5s ease, filter 0.5s ease;
+    }
+
+    .prism-beam.flash { opacity: 1; filter: blur(45px); }
+
+    @keyframes prismBreathe {
+      0% { transform: translateX(-50%) scale(1) rotate(-1deg); opacity: 0.78; }
+      100% { transform: translateX(-50%) scale(1.05) rotate(1deg); opacity: 0.94; }
+    }
+
+    .intro-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+    }
+
+    .intro-gate.hidden { opacity: 0; transform: scale(1.07); visibility: hidden; pointer-events: none; }
+
+    .aura-card {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      padding: 38px 38px 40px;
+      border-radius: 38px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(32px) saturate(135%);
+      -webkit-backdrop-filter: blur(32px) saturate(135%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.58), inset 0 1.5px 1px var(--glass-highlight), inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .aura-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(400px circle at var(--mouse-x, 50%) var(--mouse-y, 0%), rgba(255, 255, 255, 0.13), rgba(165, 210, 255, 0.05) 42%, transparent 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .corner-mist {
+      position: absolute;
+      top: -36px;
+      right: -28px;
+      width: 210px;
+      height: 150px;
+      background: radial-gradient(circle at 65% 35%, rgba(255, 255, 255, 0.24) 0%, rgba(165, 215, 255, 0.18) 32%, rgba(255, 175, 220, 0.14) 58%, transparent 76%);
+      filter: blur(22px);
+      pointer-events: none;
+      z-index: 1;
+      animation: mistDrift 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes mistDrift {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.75; }
+      100% { transform: translate(-10px, 8px) scale(1.08); opacity: 1; }
+    }
+
+    .card-content { position: relative; z-index: 2; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 38px; }
+    .prism-mark { display: flex; align-items: center; gap: 11px; }
+
+    .prism-object {
+      width: 28px;
+      height: 24px;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      background: linear-gradient(135deg, rgba(255,255,255,0.68) 0%, rgba(180,190,210,0.14) 55%, rgba(255,180,220,0.38) 100%);
+      box-shadow: inset 0 1px 6px rgba(255,255,255,0.85);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .prism-object.spin-launch { animation: prismLaunch 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+    @keyframes prismLaunch {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.35); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .brand-name {
+      font-family: var(--font-logo);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      line-height: 1;
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, rgba(255,255,255,0.42), rgba(160,170,190,0.06) 62%, rgba(255,255,255,0.16));
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: -3px 0 10px rgba(130, 210, 255, 0.24), 3px 0 10px rgba(255, 155, 205, 0.24), inset 0 3px 8px rgba(255, 255, 255, 0.5), 0 12px 24px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+      z-index: 1;
+      animation: floatBubble 8s ease-in-out infinite alternate;
+    }
+
+    .bubble.b1 { width: 84px; height: 84px; top: -26px; right: -22px; }
+    .bubble.b2 { width: 46px; height: 46px; bottom: 22px; right: 28px; animation-delay: -4s; }
+
+    @keyframes floatBubble {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(-10px) scale(1.04); }
+    }
+
+    .intro-gate h1 {
+      font-family: var(--font-display);
+      font-size: 27px;
+      font-weight: 400;
+      line-height: 1.26;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      max-width: 420px;
+    }
+
+    .intro-gate p {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 34px;
+      max-width: 380px;
+    }
+
+    .aura-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 28px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(195, 205, 225, 0.09) 100%);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), 0 0 22px rgba(165, 200, 255, 0.18), inset 0 1.5px 1px rgba(255, 255, 255, 0.72);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .aura-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), rgba(255, 190, 230, 0.3), transparent);
+      transform: skewX(-24deg);
+      transition: left 0.65s ease;
+    }
+
+    .aura-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), -5px 3px 22px rgba(130, 210, 255, 0.3), 5px 3px 22px rgba(255, 155, 205, 0.3), inset 0 1.5px 1.5px rgba(255, 255, 255, 0.88);
+    }
+
+    .aura-btn:hover::after { left: 150%; }
+    .aura-btn:active { transform: scale(0.96); }
+    .btn-arrow { font-family: var(--font-body); font-size: 16px; opacity: 0.85; transition: transform 0.3s ease; }
+    .aura-btn:hover .btn-arrow { transform: translateX(3px); }
+
+    .main-workspace {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 120px;
+      opacity: 0;
+      transform: translateY(28px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+
+    .main-workspace.active { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-radius: 28px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.4), inset 0 1px 1px var(--glass-highlight);
+      margin-bottom: 40px;
+    }
+
+    .mini-prism {
+      width: 24px;
+      height: 20px;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(165,215,255,0.35), rgba(255,175,220,0.45));
+      animation: slowSpin 12s linear infinite;
+    }
+
+    @keyframes slowSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .top-actions { display: flex; gap: 10px; }
+
+    .glass-pill-btn {
+      padding: 10px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text-main);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 400;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .glass-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3), 0 0 16px rgba(155, 210, 255, 0.25), inset 0 1px 1px rgba(255,255,255,0.7);
+    }
+
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
+    .section-title { font-family: var(--font-display); font-size: 24px; font-weight: 400; letter-spacing: -0.02em; }
+    .section-sub { font-size: 14px; color: var(--text-muted); margin-top: 6px; }
+    .section-block { margin-bottom: 56px; }
+
+    .cases-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; }
+
+    .case-card {
+      position: relative;
+      border-radius: 32px;
+      padding: 18px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 48px rgba(0,0,0,0.45), inset 0 1px 1px var(--glass-highlight);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease, box-shadow 0.4s ease;
+    }
+
+    .case-card:hover {
+      transform: translateY(-5px) scale(1.01);
+      border-color: rgba(255, 255, 255, 0.42);
+      box-shadow: 0 28px 60px rgba(0,0,0,0.55), -6px 4px 28px rgba(135, 208, 255, 0.16), 6px 4px 28px rgba(255, 160, 210, 0.16), inset 0 1.5px 1px rgba(255,255,255,0.65);
+    }
+
+    .case-placeholder {
+      position: relative;
+      height: 195px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(145,155,175,0.04) 100%);
+      border: 1px dashed rgba(255, 255, 255, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .case-placeholder::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.08) 50%, transparent 70%);
+      animation: shimmer 4.5s infinite;
+    }
+
+    @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+    .placeholder-bubble {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.45), rgba(160,175,200,0.08));
+      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow: -2px 0 8px rgba(135,208,255,0.25), 2px 0 8px rgba(255,160,210,0.25), inset 0 2px 6px rgba(255,255,255,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .placeholder-label {
+      font-family: var(--font-logo);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.45);
+      text-transform: uppercase;
+    }
+
+    .case-meta { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 4px; }
+    .case-title { font-family: var(--font-display); font-size: 16px; font-weight: 400; margin-bottom: 4px; }
+    .case-desc { font-size: 13.5px; color: var(--text-muted); }
+
+    .case-open-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .case-card:hover .case-open-icon { transform: scale(1.1) rotate(-45deg); background: rgba(255,255,255,0.2); }
+
+    .ios-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(20px);
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .tab-btn:hover { color: var(--text-main); }
+
+    .tab-btn.active {
+      color: #ffffff;
+      background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(190,200,220,0.09) 100%);
+      border-color: rgba(255, 255, 255, 0.38);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3), inset 0 1px 1px rgba(255,255,255,0.65);
+    }
+
+    .audit-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 22px 26px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(135, 208, 255, 0.12) 0%, rgba(255, 160, 210, 0.10) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.5);
+      margin-bottom: 22px;
+    }
+
+    .audit-info h3 { font-family: var(--font-display); font-size: 15px; font-weight: 400; margin-bottom: 6px; }
+    .audit-info p { font-size: 13.5px; color: var(--text-muted); }
+
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+
+    .service-tile {
+      position: relative;
+      padding: 22px;
+      border-radius: 28px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
+    }
+
+    .service-tile:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.4); background: var(--glass-surface-hover); }
+    .tile-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+
+    .service-bubble {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 30% 28%, rgba(255,255,255,0.45), rgba(160,170,190,0.08) 65%, rgba(255,255,255,0.18));
+      border: 1px solid rgba(255,255,255,0.32);
+      box-shadow: -2px 0 8px rgba(135, 208, 255, 0.25), 2px 0 8px rgba(255, 160, 210, 0.25), inset 0 2px 6px rgba(255,255,255,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+    }
+
+    .service-title { font-family: var(--font-display); font-size: 14.5px; font-weight: 400; line-height: 1.35; margin-bottom: 8px; }
+    .service-desc { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+
+    .tile-action {
+      align-self: flex-start;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.07);
+      color: var(--text-main);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .tile-action:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.5); }
+
+    .units-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 18px; }
+
+    .unit-card {
+      position: relative;
+      padding: 24px;
+      border-radius: 30px;
+      background: var(--glass-surface);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.38);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease;
+    }
+
+    .unit-card:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, 0.38); }
+    .unit-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+    .unit-badge {
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-family: var(--font-logo);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.85);
+      text-transform: uppercase;
+    }
+
+    .unit-name { font-family: var(--font-display); font-size: 15.5px; font-weight: 400; margin-bottom: 6px; }
+    .unit-desc { font-size: 13px; line-height: 1.55; color: var(--text-muted); }
+
+    .ios-dock-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease 0.4s, transform 0.6s ease 0.4s;
+    }
+
+    .ios-dock-wrap.visible { opacity: 1; pointer-events: auto; }
+
+    .ios-dock {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 30px;
+      background: rgba(30, 32, 40, 0.58);
+      backdrop-filter: blur(28px) saturate(150%);
+      -webkit-backdrop-filter: blur(28px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .dock-bubble {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: radial-gradient(circle at 30% 28%, rgba(255,255,255,0.38), rgba(160,170,190,0.08) 65%, rgba(255,255,255,0.16));
+      box-shadow: -2px 0 8px rgba(135, 208, 255, 0.22), 2px 0 8px rgba(255, 160, 210, 0.22), inset 0 2px 6px rgba(255,255,255,0.55);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .dock-bubble:hover { transform: translateY(-7px) scale(1.14); }
+    .dock-divider { width: 1px; height: 26px; background: rgba(255, 255, 255, 0.16); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(10, 11, 15, 0.68);
+      backdrop-filter: blur(14px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.35s ease;
+    }
+
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+
+    .modal-window {
+      width: 100%;
+      max-width: 480px;
+      padding: 32px;
+      border-radius: 36px;
+      background: rgba(34, 36, 44, 0.78);
+      backdrop-filter: blur(36px);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.7), inset 0 1.5px 1px rgba(255,255,255,0.5);
+      transform: scale(0.94) translateY(14px);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-backdrop.open .modal-window { transform: scale(1) translateY(0); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .modal-title { font-family: var(--font-display); font-size: 19px; font-weight: 400; }
+
+    .close-bubble {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .modal-preview {
+      height: 170px;
+      border-radius: 22px;
+      border: 1px dashed rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-logo);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 18px;
+    }
+
+    .modal-text { font-size: 14px; line-height: 1.6; color: var(--text-muted); margin-bottom: 24px; }
+
+    .glass-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    .glass-input:focus { border-color: rgba(165, 215, 255, 0.65); }
+
+    @media (max-width: 600px) {
+      .aura-card { padding: 28px 24px 30px; border-radius: 32px; }
+      .intro-gate h1 { font-size: 22px; }
+      .section-title { font-size: 20px; }
+      .top-bar { padding: 14px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="noise-overlay"></div>
+  <div class="light-source"></div>
+  <div class="prism-beam" id="prismBeam"></div>
+
+  <section class="intro-gate" id="introGate">
+    <div class="aura-card" id="introCard">
+      <div class="corner-mist"></div>
+      <div class="bubble b1"></div>
+      <div class="bubble b2"></div>
+
+      <div class="card-content">
+        <div class="card-top">
+          <div class="prism-mark">
+            <div class="prism-object" id="introPrism"></div>
+            <span class="brand-name">AURA</span>
+          </div>
+        </div>
+
+        <h1>Сайты, упаковка и&nbsp;трафик для роста бизнеса</h1>
+        <p>Проектируем интерфейсы, собираем воронки и&nbsp;запускаем привлечение клиентов под ключ.</p>
+
+        <button class="aura-btn" onclick="enterWorkspace()">
+          <span>Смотреть работы</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-workspace" id="mainWorkspace">
+    <header class="top-bar">
+      <div class="prism-mark">
+        <div class="mini-prism"></div>
+        <span class="brand-name">AURA</span>
+      </div>
+      <div class="top-actions">
+        <button class="glass-pill-btn" onclick="openContactModal('Бесплатный аудит')">Аудит</button>
+        <button class="glass-pill-btn" onclick="openContactModal('Обсудить проект')">Связаться</button>
+      </div>
+    </header>
+
+    <section class="section-block" id="casesSection">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Избранные проекты</h2>
+          <p class="section-sub">Нажмите на карточку, чтобы открыть детали кейса</p>
+        </div>
+      </div>
+      <div class="cases-grid" id="casesGrid"></div>
+    </section>
+
+    <section class="section-block" id="servicesSection">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Направления и услуги</h2>
+          <p class="section-sub">Индивидуальная сборка под задачи бизнеса — без шаблонных тарифов</p>
+        </div>
+      </div>
+
+      <div class="audit-banner">
+        <div class="audit-info">
+          <h3>Бесплатный аудит сайта, соцсетей и рекламных кабинетов</h3>
+          <p>Разберём текущую воронку и точки роста конкурентов до старта работ</p>
+        </div>
+        <button class="aura-btn" onclick="openContactModal('Бесплатный аудит')">
+          <span>Запросить разбор</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      </div>
+
+      <div class="ios-tabs" id="serviceTabs">
+        <button class="tab-btn active" data-cat="marketing">Маркетинг и трафик</button>
+        <button class="tab-btn" data-cat="dev">Разработка и IT</button>
+        <button class="tab-btn" data-cat="design">Дизайн и визуал</button>
+        <button class="tab-btn" data-cat="media">Контент и медиа</button>
+      </div>
+
+      <div class="services-grid" id="servicesGrid"></div>
+    </section>
+
+    <section class="section-block" id="unitsSection">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Структура агентства</h2>
+          <p class="section-sub">Профильные отделы, отвечающие за каждый этап запуска и масштабирования</p>
+        </div>
+      </div>
+      <div class="units-grid" id="unitsGrid"></div>
+    </section>
+  </main>
+
+  <div class="ios-dock-wrap" id="iosDock">
+    <nav class="ios-dock">
+      <button class="dock-bubble" title="Кейсы" onclick="scrollToId('casesSection')">✦</button>
+      <button class="dock-bubble" title="Услуги" onclick="scrollToId('servicesSection')">◈</button>
+      <button class="dock-bubble" title="Отделы" onclick="scrollToId('unitsSection')">❖</button>
+      <div class="dock-divider"></div>
+      <button class="dock-bubble" title="Оставить заявку" onclick="openContactModal('Заявка с сайта')">↗</button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBg(event)">
+    <div class="modal-window" id="modalWindow"></div>
+  </div>
+
+  <script>
+    const _0x1a = [
+      {
+        p: "PLACEHOLDER ONE",
+        t: "Проект 01 — Сайт и лидогенерация",
+        c: "Web + Трафик",
+        d: "Здесь будет описание первого кейса: задача клиента, что собрали по сайту, какие каналы трафика подключили и какой результат получили."
+      },
+      {
+        p: "PLACEHOLDER TWO",
+        t: "Проект 02 — Telegram Mini App",
+        c: "Разработка и IT",
+        d: "Здесь будет описание второго кейса: архитектура бота/приложения, интеграция автоматизации и рост конверсии."
+      },
+      {
+        p: "PLACEHOLDER THREE",
+        t: "Проект 03 — Ребрендинг и упаковка",
+        c: "Дизайн и визуал",
+        d: "Здесь будет описание третьего кейса: разработка фирменного стиля, оформление соцсетей и упаковка карточки на картах."
+      }
+    ];
+
+    const _0x2b = {
+      marketing: [
+        { i: "◎", t: "Таргетированная реклама", d: "Привлечение целевой аудитории из соцсетей с точной сегментацией." },
+        { i: "◈", t: "Контекстная реклама", d: "Настройка и ведение Яндекс Директ, Telegram Ads и Google Ads." },
+        { i: "✦", t: "Внешний трафик из соцсетей", d: "Продвижение и перелив аудитории с TikTok, Instagram, YouTube и др." },
+        { i: "▲", t: "SEO-продвижение в поиске", d: "Поднятие сайта в топ поисковой выдачи по целевым запросам." },
+        { i: "⟁", t: "Настройка автоворонок", d: "Проектирование пути клиента от первого касания до заявки." },
+        { i: "✉", t: "Рассылки по инфраструктуре", d: "Точечные и массовые рассылки по релевантным базам." },
+        { i: "⌖", t: "Геотрафик (2ГИС, Google Карты)", d: "Привлечение локальных клиентов с геосервисов." },
+        { i: "★", t: "Упаковка и вывод в ТОП на картах", d: "Оформление карточек, работа с отзывами и репутацией." },
+        { i: "❖", t: "Вирусный маркетинг и сарафан", d: "Создание инфоповодов и механик, чтобы о бренде говорили." }
+      ],
+      dev: [
+        { i: "◈", t: "Telegram Боты и Mini Apps", d: "Функциональные боты и веб-приложения внутри Telegram." },
+        { i: "❐", t: "Сайты и лендинги любой сложности", d: "От продающих посадочных страниц до интернет-магазинов с онлайн-кассой." },
+        { i: "⚙", t: "Индивидуальные CRM и Web-сервисы", d: "Разработка кастомных систем управления и высоконагруженных сайтов." },
+        { i: "✦", t: "AI-агенты и автоматизация", d: "Внедрение ИИ в бизнес-процессы индивидуально под задачи клиента." },
+        { i: "⚡", t: "Парсеры данных", d: "Автоматический сбор и структурирование баз под аналитику и трафик." },
+        { i: "⟳", t: "Поддержка сайтов и ботов", d: "Техническое сопровождение и стабильность работы после запуска." }
+      ],
+      design: [
+        { i: "❖", t: "Ребрендинг бизнеса", d: "Разработка логотипа, визуальной айдентики и фирменного стиля." },
+        { i: "◈", t: "Оформление соцсетей", d: "Единый визуал для профилей: аватары, шаблоны постов, обложки." }
+      ],
+      media: [
+        { i: "▶", t: "Создание рекламных роликов", d: "Монтаж и упаковка видеокреативов на базе материалов бизнеса." },
+        { i: "✎", t: "Ведение соцсетей под ключ", d: "Разработка контент-плана, написание постов и сценариев." }
+      ]
+    };
+
+    const _0x3c = [
+      { tag: "IT & DEV", name: "Отдел разработки и IT", desc: "Сайты, Telegram Mini Apps, кастомные CRM, парсеры и внедрение AI-агентов." },
+      { tag: "TRAFFIC", name: "Отдел маркетинга и трафика", desc: "Таргет, контекст, SEO, автоворонки, рассылки и вывод карточек в ТОП на картах." },
+      { tag: "SALES", name: "Отдел продаж и стратегии", desc: "Бесплатный аудит бизнеса, упаковка оффера и индивидуальный подбор решений." },
+      { tag: "CREATIVE", name: "Отдел дизайна и медиа", desc: "Ребрендинг, айдентика, оформление соцсетей, сценарии и рекламные ролики." }
+    ];
+
+    const introCard = document.getElementById('introCard');
+    const introPrism = document.getElementById('introPrism');
+    const introGate = document.getElementById('introGate');
+    const mainWorkspace = document.getElementById('mainWorkspace');
+    const prismBeam = document.getElementById('prismBeam');
+    const iosDock = document.getElementById('iosDock');
+
+    document.addEventListener('mousemove', (e) => {
+      if (!introGate.classList.contains('hidden')) {
+        const r = introCard.getBoundingClientRect();
+        introCard.style.setProperty('--mouse-x', `${e.clientX - r.left}px`);
+        introCard.style.setProperty('--mouse-y', `${e.clientY - r.top}px`);
+        const deg = ((e.clientX - window.innerWidth / 2) / (window.innerWidth / 2)) * 18;
+        introPrism.style.transform = `rotate(${deg}deg)`;
+      }
+    });
+
+    function enterWorkspace() {
+      introPrism.classList.add('spin-launch');
+      prismBeam.classList.add('flash');
+      setTimeout(() => {
+        introGate.classList.add('hidden');
+        mainWorkspace.classList.add('active');
+        iosDock.classList.add('visible');
+        prismBeam.classList.remove('flash');
+      }, 360);
+    }
+
+    function renderCases() {
+      document.getElementById('casesGrid').innerHTML = _0x1a.map((item, idx) => `
+        <article class="case-card" onclick="openCaseModal(${idx})">
+          <div class="case-placeholder">
+            <div class="placeholder-bubble">✦</div>
+            <span class="placeholder-label">${item.p}</span>
+          </div>
+          <div class="case-meta">
+            <div>
+              <h3 class="case-title">${item.t}</h3>
+              <p class="case-desc">${item.c}</p>
+            </div>
+            <div class="case-open-icon">→</div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderServices(cat) {
+      document.getElementById('servicesGrid').innerHTML = (_0x2b[cat] || []).map(s => `
+        <div class="service-tile">
+          <div>
+            <div class="tile-top">
+              <h3 class="service-title">${s.t}</h3>
+              <div class="service-bubble">${s.i}</div>
+            </div>
+            <p class="service-desc">${s.d}</p>
+          </div>
+          <button class="tile-action" onclick="openContactModal('${s.t}')">Обсудить задачу</button>
+        </div>
+      `).join('');
+    }
+
+    function renderUnits() {
+      document.getElementById('unitsGrid').innerHTML = _0x3c.map(u => `
+        <div class="unit-card">
+          <div>
+            <div class="unit-head" style="margin-bottom: 14px;">
+              <span class="unit-badge">${u.tag}</span>
+              <div class="service-bubble" style="width:34px;height:34px;font-size:13px;">✦</div>
+            </div>
+            <h3 class="unit-name">${u.name}</h3>
+            <p class="unit-desc">${u.desc}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('serviceTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (!btn) return;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderServices(btn.dataset.cat);
+    });
+
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalWindow = document.getElementById('modalWindow');
+
+    function openCaseModal(idx) {
+      const item = _0x1a[idx];
+      modalWindow.innerHTML = `
+        <div class="modal-head">
+          <h3 class="modal-title">${item.t}</h3>
+          <button class="close-bubble" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-preview">${item.p}</div>
+        <p class="modal-text">${item.d}</p>
+        <button class="aura-btn" style="width:100%" onclick="openContactModal('Хочу похожий проект: ${item.t}')">
+          <span>Обсудить похожий проект</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      `;
+      modalBackdrop.classList.add('open');
+    }
+
+    function openContactModal(topic) {
+      modalWindow.innerHTML = `
+        <div class="modal-head">
+          <h3 class="modal-title">Обсудить задачу</h3>
+          <button class="close-bubble" onclick="closeModal()">✕</button>
+        </div>
+        <p class="modal-text">Тема: <strong style="color:#fff">${topic}</strong>. Оставьте контакт в Telegram или телефон — свяжемся и предложим решение под ваш бизнес.</p>
+        <input class="glass-input" type="text" placeholder="Ваше имя">
+        <input class="glass-input" type="text" placeholder="@telegram или номер телефона">
+        <button class="aura-btn" style="width:100%; margin-top: 8px;" onclick="submitForm(this)">
+          <span>Отправить заявку</span>
+          <span class="btn-arrow">→</span>
+        </button>
+      `;
+      modalBackdrop.classList.add('open');
+    }
+
+    function submitForm(btn) {
+      btn.innerHTML = `<span>Заявка отправлена ✓</span>`;
+      setTimeout(closeModal, 900);
+    }
+
+    function closeModal() { modalBackdrop.classList.remove('open'); }
+    function closeModalOnBg(e) { if (e.target === modalBackdrop) closeModal(); }
+    function scrollToId(id) { document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); }
+
+    renderCases();
+    renderServices('marketing');
+    renderUnits();
+  </script>
+</body>
+</html>
